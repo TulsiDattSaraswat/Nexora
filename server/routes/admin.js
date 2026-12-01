@@ -1,0 +1,20 @@
+import {Router} from 'express';
+import mongoose from 'mongoose';
+import {authenticate,requireRole,publicUser} from '../middleware/auth.js';
+import User from '../models/User.js';
+import Event from '../models/Event.js';
+import Booking from '../models/Booking.js';
+import Payment from '../models/Payment.js';
+import Ticket from '../models/Ticket.js';
+import {eventView} from './events.js';
+import {createNotification} from '../services/notifications.js';
+
+const router=Router();router.use(authenticate,requireRole('admin'));
+router.get('/summary',async(_req,res)=>{const [members,events,pending,bookings,tickets,revenue]=await Promise.all([User.countDocuments(),Event.countDocuments({status:'published'}),Event.countDocuments({status:'pending'}),Booking.countDocuments({status:'confirmed'}),Ticket.countDocuments({status:'valid'}),Payment.aggregate([{$match:{status:'captured'}},{$group:{_id:null,total:{$sum:'$amount'}}}])]);res.json({members,events,pending,bookings,tickets,revenue:revenue[0]?.total||0})});
+router.get('/users',async(_req,res)=>{const users=await User.find().sort({createdAt:-1}).limit(500);res.json({users:users.map(publicUser)})});
+router.get('/bookings',async(_req,res)=>{const rows=await Booking.find().sort({createdAt:-1}).limit(500).populate('attendee','name email').populate('event','title startsAt price');res.json({bookings:rows.map(b=>({id:String(b._id),reference:b.reference,attendee:b.attendee,event:b.event,quantity:b.quantity,total:b.total,status:b.status,createdAt:b.createdAt}))})});
+router.patch('/users/:id/role',async(req,res)=>{if(!mongoose.isValidObjectId(req.params.id))return res.status(404).json({error:'User not found.'});if(!['attendee','organizer'].includes(req.body.role))return res.status(400).json({error:'Choose attendee or organizer.'});const user=await User.findById(req.params.id);if(!user)return res.status(404).json({error:'User not found.'});if(user.role==='admin')return res.status(400).json({error:'Admin accounts cannot be changed here.'});user.role=req.body.role;await user.save();res.json({user:publicUser(user)})});
+router.get('/events',async(_req,res)=>{const rows=await Event.find({status:{$in:['pending','rejected','published']}}).populate('organizer','name').sort({createdAt:-1}).limit(500);res.json({events:rows.map(eventView)})});
+router.post('/events/:id/moderate',async(req,res)=>{if(!mongoose.isValidObjectId(req.params.id))return res.status(404).json({error:'Event not found.'});const event=await Event.findById(req.params.id).populate('organizer','name email');if(!event)return res.status(404).json({error:'Event not found.'});const approved=Boolean(req.body.approved);event.status=approved?'published':'rejected';event.reviewedBy=req.user._id;event.reviewedAt=new Date();event.rejectionReason=approved?'':String(req.body.reason||'').slice(0,500);await event.save();await createNotification(event.organizer,'organizer_review',approved?'Event approved':'Event needs changes',approved?`${event.title} is now published.`:`${event.title} was not approved. ${event.rejectionReason}`,'/');res.json({event:eventView(event)})});
+router.get('/reports',async(req,res)=>{const since=new Date();since.setDate(1);since.setHours(0,0,0,0);const [monthly,byCategory,topEvents]=await Promise.all([Payment.aggregate([{$match:{status:'captured',createdAt:{$gte:since}}},{$group:{_id:{$dateToString:{format:'%Y-%m-%d',date:'$createdAt'}},revenue:{$sum:'$amount'},payments:{$sum:1}}},{$sort:{_id:1}}]),Event.aggregate([{$match:{status:'published'}},{$group:{_id:'$category',events:{$sum:1},tickets:{$sum:'$sold'}}},{$sort:{tickets:-1}}]),Event.find({status:'published'}).sort({sold:-1}).limit(10).populate('organizer','name')]);res.json({monthly,byCategory,topEvents:topEvents.map(eventView)})});
+export default router;

@@ -1,0 +1,4 @@
+import {v2 as cloudinary} from 'cloudinary';
+export function cloudinaryReady(){return Boolean(process.env.CLOUDINARY_CLOUD_NAME&&process.env.CLOUDINARY_API_KEY&&process.env.CLOUDINARY_API_SECRET)}
+export function configureCloudinary(){cloudinary.config({cloud_name:process.env.CLOUDINARY_CLOUD_NAME,api_key:process.env.CLOUDINARY_API_KEY,api_secret:process.env.CLOUDINARY_API_SECRET,secure:true})}
+export async function uploadImage(buffer){if(!cloudinaryReady())throw Object.assign(new Error('Cloudinary image uploads are not configured.'),{status:503});configureCloudinary();return new Promise((resolve,reject)=>{const stream=cloudinary.uploader.upload_stream({folder:'nexora/events',resource_type:'image',allowed_formats:['jpg','jpeg','png','webp'],transformation:[{width:1800,height:1200,crop:'limit',quality:'auto',fetch_format:'auto'}]},(error,result)=>error?reject(error):resolve({url:result.secure_url,publicId:result.public_id}));stream.end(buffer)})}

@@ -1,0 +1,3 @@
+import {defineConfig} from 'vite';
+import react from '@vitejs/plugin-react';
+export default defineConfig({root:'client',plugins:[react()],server:{host:'127.0.0.1',port:5173,proxy:{'/api':'http://127.0.0.1:3000'}},build:{outDir:'../dist',emptyOutDir:true},test:{environment:'jsdom',setupFiles:'./tests/setup.js',include:['tests/**/*.test.{js,jsx}'],fileParallelism:false,pool:'forks',poolOptions:{forks:{singleFork:true}}}});
