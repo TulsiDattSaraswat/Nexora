@@ -19,9 +19,14 @@ describe('React components',()=>{
     expect(onSubmit.mock.calls[0][1]).toBe('signup');
   });
   it('renders event details and opens the event action with click or keyboard',async()=>{
-    const user=userEvent.setup(),onClick=vi.fn();render(<EventCard event={{id:'ev1',title:'Garden Sessions',category:'Music',date:'2027-04-10',time:'17:30',venue:'The Park',city:'Bengaluru',capacity:80,sold:12,price:499,emoji:'♫'}} onClick={onClick}/>);
+    const user=userEvent.setup(),onClick=vi.fn(),onToggleSave=vi.fn();render(<EventCard event={{id:'ev1',title:'Garden Sessions',category:'Music',date:'2027-04-10',time:'17:30',venue:'The Park',city:'Bengaluru',capacity:80,sold:12,price:499,tiers:[{name:'General',price:499,capacity:60,sold:12},{name:'VIP',price:999,capacity:20,sold:0}],emoji:'♫',avgRating:4.8}} saved={false} onToggleSave={onToggleSave} onClick={onClick}/>);
     expect(screen.getByText('Garden Sessions')).toBeInTheDocument();
-    expect(screen.getByText('₹499')).toBeInTheDocument();
+    expect(screen.getByText('From ₹499')).toBeInTheDocument();
+    expect(screen.getByText(/★ 4\.8/)).toBeInTheDocument();
+    expect(screen.getByLabelText('15% booked')).toBeInTheDocument();
+    await user.click(screen.getByRole('button',{name:'Save event'}));
+    expect(onToggleSave).toHaveBeenCalledOnce();
+    expect(onClick).not.toHaveBeenCalled();
     await user.click(screen.getByRole('article'));
     expect(onClick).toHaveBeenCalledOnce();
   });

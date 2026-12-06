@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: nexora-event-management
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/docs
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 3000
+      - key: TRUST_PROXY
+        value: true
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENABLE_DEMO_CHECKOUT
+        value: true
+      - key: PLATFORM_TAX_RATE
+        value: 0.05
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata

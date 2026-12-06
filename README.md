@@ -4,7 +4,7 @@ Nexora is a full-stack event management project with a React frontend, Express R
 
 ## Windows quick start
 
-With Node.js 20 or newer installed, double-click `run-nexora.cmd`. It creates a local `.env` if needed, starts MongoDB from the Codex workspace test cache (or uses `mongod` on PATH), installs packages if required, seeds demo data, and starts the app. Keep the command window open and visit `http://localhost:3000`. If it reports MongoDB missing, install MongoDB Community Server or start MongoDB separately first.
+With Node.js 20 or newer installed, double-click `run-nexora.cmd`. It creates a local `.env` if needed, starts MongoDB from the local `.test-cache` folder (or uses `mongod` on PATH), installs packages if required, seeds demo data, and starts the app. Keep the command window open and visit `http://localhost:3000`. If it reports MongoDB missing, install MongoDB Community Server or start MongoDB separately first.
 
 ## Quick start with Docker
 
@@ -36,7 +36,12 @@ New registrations receive the attendee role. Admins can promote users to organiz
 
 ## Run the test suite
 
-Run `npm test`. The suite includes React component tests, payment-signature unit tests, and MongoDB-backed API integration tests for auth, event moderation, search, booking capacity and concurrency, QR delivery, check-in, cancellation, reviews, roles, notifications, image-provider setup errors and reports. The first run downloads a temporary MongoDB test binary into the ignored `.test-cache/` folder; it does not use your application database. Re-run `npm run build` to check the production frontend bundle.
+Run `npm test` for React component tests, payment-signature unit tests, and MongoDB-backed API integration tests (including atomic seat locking, capacity concurrency, GST, payouts, and OpenAPI docs). Re-run `npm run build` to build the production frontend bundle, and run `npm run test:e2e` to execute headless Playwright browser end-to-end tests and refresh screenshots under `docs/screenshots/`.
+
+## Cloud Deployment & Project Documentation
+
+- **Render + MongoDB Atlas:** Use the included [render.yaml](render.yaml) blueprint (`npm ci && npm run build`, `npm start`, health check `/api/docs`) and supply your `MONGODB_URI`.
+- **Architecture, ER & Sequence Diagrams:** See [docs/PROJECT_REPORT_GUIDE.md](docs/PROJECT_REPORT_GUIDE.md) for Mermaid ER diagrams, payment/seat-hold sequence diagrams, and a 5-minute live demo walkthrough.
 
 ## Features
 

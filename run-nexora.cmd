@@ -31,13 +31,14 @@ if errorlevel 1 (
   if errorlevel 1 goto failed
 )
 
-set "MONGO_EXE=%~dp0..\..\..\.test-cache\mongodb-binaries\mongod-x64-win32-7.0.24.exe"
-if not exist "%MONGO_EXE%" (
+set "MONGO_EXE="
+for %%F in ("%~dp0.test-cache\mongodb-binaries\mongod*.exe") do set "MONGO_EXE=%%~fF"
+if not defined MONGO_EXE (
   where mongod >nul 2>&1
   if errorlevel 1 (
     echo ERROR: MongoDB was not found.
-    echo Install MongoDB Community Server, or restore the MongoDB test binary at:
-    echo %MONGO_EXE%
+    echo Install MongoDB Community Server, or run npm test once to cache the MongoDB binary under:
+    echo %~dp0.test-cache\mongodb-binaries
     goto failed
   )
   set "MONGO_EXE=mongod"

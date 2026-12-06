@@ -17,7 +17,7 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      NODE_ENV: ${NODE_ENV:-development}
+      NODE_ENV: ${NODE_ENV:-production}
       HOST: 0.0.0.0
       PORT: 3000
       MONGODB_URI: mongodb://mongo:27017/nexora

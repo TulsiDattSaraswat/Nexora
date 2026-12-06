@@ -1,0 +1,16 @@
+{
+  "name": "Nexora — Events made memorable",
+  "short_name": "Nexora",
+  "description": "Discover, host, and manage memorable events with Nexora.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f7f3",
+  "theme_color": "#426a4d",
+  "icons": [
+    {
+      "src": "/covers/community-market.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
