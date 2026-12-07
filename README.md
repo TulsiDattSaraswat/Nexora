@@ -40,6 +40,7 @@ Run `npm test` for React component tests, payment-signature unit tests, and Mong
 
 ## Cloud Deployment & Project Documentation
 
+- **Vercel + MongoDB Atlas:** Configured with [vercel.json](vercel.json) and serverless API handler [api/index.js](api/index.js). Import your GitHub repo in Vercel, add `MONGODB_URI`, `JWT_SECRET`, `ENABLE_DEMO_CHECKOUT=true`, `PLATFORM_TAX_RATE=0.05`, and `APP_URL` in Vercel Environment Variables, and seed your Atlas DB from local terminal (`$env:MONGODB_URI="mongodb+srv://..."; npm run seed`).
 - **Render + MongoDB Atlas:** Use the included [render.yaml](render.yaml) blueprint (`npm ci && npm run build`, `npm start`, health check `/api/docs`) and supply your `MONGODB_URI`.
 - **Architecture, ER & Sequence Diagrams:** See [docs/PROJECT_REPORT_GUIDE.md](docs/PROJECT_REPORT_GUIDE.md) for Mermaid ER diagrams, payment/seat-hold sequence diagrams, and a 5-minute live demo walkthrough.
 

@@ -19,13 +19,18 @@ import adminRoutes from './routes/admin.js';
 import streamRoutes from './routes/stream.js';
 import docsRoutes from './routes/docs.js';
 import {notFound,errorHandler} from './middleware/errors.js';
+import {connectDB} from './db.js';
 
 const dirname=path.dirname(fileURLToPath(import.meta.url));
-const app=express();app.disable('x-powered-by');app.set('trust proxy',process.env.TRUST_PROXY==='true'?1:false);
+const app=express();app.disable('x-powered-by');app.set('trust proxy',process.env.TRUST_PROXY==='true'||Boolean(process.env.VERCEL)?1:false);
 app.use(helmet({crossOriginResourcePolicy:{policy:'same-site'},contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'","'unsafe-inline'",'https://checkout.razorpay.com'],styleSrc:["'self'","'unsafe-inline'",'https://fonts.googleapis.com'],fontSrc:["'self'",'https://fonts.gstatic.com'],imgSrc:["'self'",'data:','blob:','https://res.cloudinary.com'],connectSrc:["'self'",'https://api.razorpay.com'],frameSrc:["'self'",'https://api.razorpay.com','https://checkout.razorpay.com','https://www.openstreetmap.org'],objectSrc:["'none'"],baseUri:["'self'"],formAction:["'self'"]}}}));
 app.use(cookieParser());
 app.use('/api',rateLimit({windowMs:15*60*1000,limit:500,standardHeaders:true,legacyHeaders:false,message:{error:'Too many requests. Please wait and retry.'}}));
-app.get('/api/health',(_req,res)=>res.json({ok:true,app:'Nexora',database:mongoose.connection.readyState===1?'connected':'disconnected'}));
+app.get('/api/health',async(_req,res)=>{await connectDB().catch(()=>{});res.json({ok:true,app:'Nexora',database:mongoose.connection.readyState===1?'connected':'disconnected'})});
+app.use('/api',async(req,_res,next)=>{
+  if(req.path==='/health'||req.path.startsWith('/docs')||mongoose.connection.readyState===1)return next();
+  try{await connectDB();next()}catch(err){next(err)}
+});
 app.use('/api/payments/webhook',express.raw({type:'application/json',limit:'256kb'}));
 app.use(express.json({limit:'1mb'}));
 app.use('/api',authRoutes);
